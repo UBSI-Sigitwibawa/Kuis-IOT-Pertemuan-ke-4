@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis IoT – Pertemuan 4 | Universitas BSI</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050d1a;
+    --surface: #0a1628;
+    --surface2: #0f1f38;
+    --border: #1a3356;
+    --accent: #00d4ff;
+    --accent2: #00ff9d;
+    --accent3: #7c3aed;
+    --text: #e2eaf5;
+    --text-dim: #7a9cc0;
+    --danger: #ff4444;
+    --success: #00ff9d;
+    --warning: #ffd700;
+    --radius: 12px;
+    --glow: 0 0 20px rgba(0,212,255,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    background-image: 
+      radial-gradient(ellipse at 20% 0%, rgba(0,212,255,0.07) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 100%, rgba(124,58,237,0.07) 0%, transparent 50%);
+  }
+
+  /* GRID BACKGROUND */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 20px 20px 60px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    padding: 40px 0 30px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 32px;
+  }
+
+  .bsi-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-family: 'JetBrains Mono', monospace;
+    margin-bottom: 20px;
+  }
+
+  .bsi-badge::before {
+    content: '';
+    width: 8px; height: 8px;
+    background: var(--accent2);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--accent2);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(24px, 5vw, 40px);
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+    margin-bottom: 10px;
+  }
+
+  .header p {
+    color: var(--text-dim);
+    font-size: 14px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* BLOCKED SCREEN */
+  .blocked-screen {
+    text-align: center;
+    padding: 60px 40px;
+    background: var(--surface);
+    border: 1px solid rgba(255,68,68,0.3);
+    border-radius: var(--radius);
+    box-shadow: 0 0 40px rgba(255,68,68,0.1);
+  }
+
+  .blocked-icon {
+    font-size: 64px;
+    margin-bottom: 20px;
+  }
+
+  .blocked-screen h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px;
+    color: var(--danger);
+    margin-bottom: 12px;
+  }
+
+  .blocked-screen p {
+    color: var(--text-dim);
+    line-height: 1.6;
+    margin-bottom: 8px;
+  }
+
+  /* IDENTITY FORM */
+  .identity-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 36px;
+    margin-bottom: 28px;
+    box-shadow: var(--glow);
+  }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .form-group.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 12px;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  input, select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 15px;
+    transition: all 0.2s;
+    outline: none;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(0,212,255,0.1);
+  }
+
+  input::placeholder { color: var(--text-dim); opacity: 0.5; }
+
+  select option { background: var(--surface2); }
+
+  /* RULES BOX */
+  .rules-card {
+    background: rgba(0,212,255,0.04);
+    border: 1px solid rgba(0,212,255,0.15);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 28px;
+  }
+
+  .rules-card h3 {
+    font-family: 'Syne', sans-serif;
+    color: var(--accent);
+    margin-bottom: 14px;
+    font-size: 15px;
+  }
+
+  .rules-card ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .rules-card li {
+    font-size: 14px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    line-height: 1.5;
+  }
+
+  .rules-card li::before {
+    content: '▸';
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 32px;
+    border-radius: 8px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    letter-spacing: 0.3px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #0099cc);
+    color: #050d1a;
+    width: 100%;
+    font-size: 16px;
+    padding: 16px;
+    box-shadow: 0 4px 20px rgba(0,212,255,0.25);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 30px rgba(0,212,255,0.35);
+  }
+
+  .btn-success {
+    background: linear-gradient(135deg, var(--accent2), #00cc7a);
+    color: #050d1a;
+    font-size: 14px;
+    padding: 12px 24px;
+  }
+
+  .btn-success:hover { transform: translateY(-1px); }
+
+  /* PROGRESS */
+  .progress-bar-wrap {
+    background: var(--surface2);
+    border-radius: 100px;
+    height: 6px;
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 100px;
+    transition: width 0.4s ease;
+    box-shadow: 0 0 10px rgba(0,212,255,0.5);
+  }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+    margin-bottom: 24px;
+  }
+
+  /* QUESTION CARD */
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    margin-bottom: 20px;
+    box-shadow: var(--glow);
+    animation: fadeSlide 0.3s ease;
+  }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .q-text {
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 24px;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    line-height: 1.4;
+  }
+
+  .option-btn:hover {
+    border-color: var(--accent);
+    background: rgba(0,212,255,0.05);
+    transform: translateX(4px);
+  }
+
+  .option-btn.selected {
+    border-color: var(--accent);
+    background: rgba(0,212,255,0.1);
+    color: var(--accent);
+  }
+
+  .option-btn.correct {
+    border-color: var(--success);
+    background: rgba(0,255,157,0.1);
+    color: var(--success);
+  }
+
+  .option-btn.wrong {
+    border-color: var(--danger);
+    background: rgba(255,68,68,0.1);
+    color: var(--danger);
+  }
+
+  .option-btn.disabled { cursor: not-allowed; pointer-events: none; }
+
+  .opt-label {
+    width: 28px; height: 28px;
+    background: var(--surface);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+
+  .option-btn.selected .opt-label { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  .option-btn.correct .opt-label { background: var(--success); color: var(--bg); border-color: var(--success); }
+  .option-btn.wrong .opt-label { background: var(--danger); color: white; border-color: var(--danger); }
+
+  /* FEEDBACK */
+  .feedback {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+    display: none;
+  }
+
+  .feedback.show { display: block; }
+  .feedback.correct { background: rgba(0,255,157,0.08); border: 1px solid rgba(0,255,157,0.2); color: var(--success); }
+  .feedback.wrong { background: rgba(255,68,68,0.08); border: 1px solid rgba(255,68,68,0.2); color: #ff8888; }
+
+  /* NAV */
+  .nav-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .btn-next {
+    background: linear-gradient(135deg, var(--accent3), #5b21b6);
+    color: white;
+    padding: 12px 28px;
+    border-radius: 8px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: none;
+  }
+
+  .btn-next:hover { transform: translateY(-1px); box-shadow: 0 4px 15px rgba(124,58,237,0.3); }
+  .btn-next.show { display: flex; align-items: center; gap: 8px; }
+
+  /* RESULT */
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 40px;
+    text-align: center;
+    box-shadow: var(--glow);
+    margin-bottom: 24px;
+  }
+
+  .score-ring {
+    width: 140px; height: 140px;
+    margin: 0 auto 24px;
+    position: relative;
+  }
+
+  .score-ring svg { transform: rotate(-90deg); }
+
+  .score-text {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .score-sub { font-size: 13px; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; }
+
+  .result-card h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    margin-bottom: 8px;
+  }
+
+  .result-card .grade { font-size: 48px; font-family: 'Syne', sans-serif; font-weight: 800; margin: 16px 0 8px; }
+  .result-card .grade.A { color: var(--success); text-shadow: 0 0 20px rgba(0,255,157,0.3); }
+  .result-card .grade.B { color: var(--accent); text-shadow: 0 0 20px rgba(0,212,255,0.3); }
+  .result-card .grade.C { color: var(--warning); text-shadow: 0 0 20px rgba(255,215,0,0.3); }
+  .result-card .grade.D { color: #ff9944; text-shadow: 0 0 20px rgba(255,153,68,0.3); }
+  .result-card .grade.E { color: var(--danger); text-shadow: 0 0 20px rgba(255,68,68,0.3); }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 24px 0;
+  }
+
+  .stat-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+
+  .stat-box .val {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .stat-box .lbl { font-size: 12px; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; }
+
+  .identity-summary {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: left;
+    margin: 20px 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .id-item { font-size: 13px; }
+  .id-item .key { color: var(--text-dim); font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+  .id-item .val { color: var(--text); font-weight: 500; margin-top: 3px; }
+
+  /* HIDDEN for printing */
+  .no-print { }
+  
+  /* REVIEW ANSWERS */
+  .review-section {
+    margin-top: 28px;
+  }
+
+  .review-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 12px;
+    font-size: 13px;
+  }
+
+  .review-item.r-correct { border-left: 3px solid var(--success); }
+  .review-item.r-wrong { border-left: 3px solid var(--danger); }
+
+  .review-item .q { color: var(--text); margin-bottom: 8px; line-height: 1.5; font-weight: 500; }
+  .review-item .ans { display: flex; flex-direction: column; gap: 4px; }
+  .review-item .my-ans { color: var(--danger); }
+  .review-item .ok-ans { color: var(--success); }
+  .review-item.r-correct .my-ans { color: var(--success); }
+
+  /* PDF PRINT STYLES */
+  @media print {
+    body { background: white; color: black; }
+    body::before { display: none; }
+    .no-print { display: none !important; }
+    .print-only { display: block !important; }
+    .container { max-width: 100%; padding: 0; }
+    .result-card { background: white; border: 2px solid #333; box-shadow: none; color: black; }
+    .identity-summary { background: #f5f5f5; border: 1px solid #ccc; color: black; }
+    .stat-box { background: #f5f5f5; border: 1px solid #ccc; }
+    .id-item .key { color: #666; }
+    .id-item .val { color: black; }
+    .stat-box .lbl { color: #666; }
+    .score-text { color: black; }
+    .review-section { display: block; }
+    .review-item { background: white; border: 1px solid #ccc; color: black; page-break-inside: avoid; }
+    .review-item .q { color: black; }
+    header, .header, .rules-card, .progress-bar-wrap, .progress-info { display: none !important; }
+  }
+
+  .hidden { display: none !important; }
+
+  /* TIMER */
+  .timer {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  .timer.warning { color: var(--warning); animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: 0.5; } }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="bsi-badge">Universitas Bina Sarana Informatika</div>
+    <h1>Kuis Internet of Things</h1>
+    <p>Pertemuan ke-4 · Membangun Ekosistem IoT</p>
+  </div>
+
+  <!-- BLOCKED SCREEN -->
+  <div id="blocked-screen" class="blocked-screen hidden">
+    <div class="blocked-icon">🔒</div>
+    <h2>Akses Ditolak</h2>
+    <p>Anda sudah pernah mengerjakan kuis ini sebelumnya.</p>
+    <p>Kuis hanya dapat dikerjakan <strong>1 kali</strong> dari perangkat ini.</p>
+    <br>
+    <p id="blocked-info" style="color: var(--text-dim); font-family: 'JetBrains Mono', monospace; font-size: 12px;"></p>
+  </div>
+
+  <!-- IDENTITY SECTION -->
+  <div id="identity-section">
+    <div class="identity-card">
+      <div class="section-label">Identitas Mahasiswa</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nama Lengkap</label>
+          <input type="text" id="nama" placeholder="Nama lengkap Anda" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label>NIM</label>
+          <input type="text" id="nim" placeholder="Nomor Induk Mahasiswa" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label>Kelas</label>
+          <input type="text" id="kelas" placeholder="Contoh: TI-21-A1" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label>Tanggal</label>
+          <input type="date" id="tanggal">
+        </div>
+      </div>
+    </div>
+
+    <div class="rules-card">
+      <h3>📋 Ketentuan Kuis</h3>
+      <ul>
+        <li>Kuis terdiri dari <strong>30 soal</strong> pilihan ganda seputar materi IoT Pertemuan ke-4.</li>
+        <li>Setiap soal hanya dapat dijawab <strong>satu kali</strong> — pilihan tidak dapat diubah.</li>
+        <li>Kuis hanya dapat dikerjakan <strong>1 kali</strong> dari perangkat ini.</li>
+        <li>Setelah selesai, hasil nilai dan review jawaban dapat <strong>disimpan sebagai PDF</strong>.</li>
+        <li>Pastikan identitas Anda sudah diisi dengan benar sebelum memulai.</li>
+      </ul>
+    </div>
+
+    <button class="btn btn-primary" onclick="startQuiz()">Mulai Kuis ▶</button>
+  </div>
+
+  <!-- QUIZ SECTION -->
+  <div id="quiz-section" class="hidden">
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-fill" style="width: 0%"></div>
+    </div>
+    <div class="progress-info">
+      <span id="progress-text">Soal 1 dari 30</span>
+      <span class="timer" id="timer">⏱ 00:00</span>
+    </div>
+
+    <div class="question-card" id="question-container"></div>
+
+    <div class="nav-buttons">
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">
+        <span id="btn-next-label">Soal Berikutnya</span> →
+      </button>
+    </div>
+  </div>
+
+  <!-- RESULT SECTION -->
+  <div id="result-section" class="hidden">
+    <div class="result-card" id="result-card">
+      <div class="bsi-badge" style="margin-bottom: 20px;">Hasil Kuis</div>
+
+      <div class="score-ring">
+        <svg width="140" height="140" viewBox="0 0 140 140">
+          <circle cx="70" cy="70" r="60" fill="none" stroke="#1a3356" stroke-width="10"/>
+          <circle cx="70" cy="70" r="60" fill="none" id="score-circle"
+            stroke="url(#grad)" stroke-width="10" stroke-linecap="round"
+            stroke-dasharray="376.99" stroke-dashoffset="376.99"
+            style="transition: stroke-dashoffset 1.5s ease;"/>
+          <defs>
+            <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#00d4ff"/>
+              <stop offset="100%" stop-color="#00ff9d"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="score-text" id="score-display">0</div>
+      </div>
+
+      <div class="grade" id="grade-display"></div>
+      <p id="grade-desc" style="color: var(--text-dim); font-size: 14px; margin-bottom: 4px;"></p>
+
+      <div class="identity-summary" id="identity-summary"></div>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="val" id="stat-correct" style="color: var(--success);">0</div>
+          <div class="lbl">Benar</div>
+        </div>
+        <div class="stat-box">
+          <div class="val" id="stat-wrong" style="color: var(--danger);">0</div>
+          <div class="lbl">Salah</div>
+        </div>
+        <div class="stat-box">
+          <div class="val" id="stat-time" style="color: var(--accent);">0:00</div>
+          <div class="lbl">Waktu</div>
+        </div>
+      </div>
+
+      <button class="btn btn-success no-print" onclick="savePDF()" style="width: 100%; margin-top: 8px;">
+        💾 Simpan Hasil sebagai PDF
+      </button>
+    </div>
+
+    <div class="review-section no-print" id="review-section">
+      <div class="section-label">Review Jawaban</div>
+      <div id="review-container"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+// SOAL KUIS (30 Soal dari Materi Pertemuan ke-4 IoT BSI)
+// ============================================================
+const questions = [
+  {
+    q: "Dalam arsitektur IoT 3 lapisan, layer manakah yang bertugas mengumpulkan data dari lingkungan fisik menggunakan sensor?",
+    opts: ["Layer 3: Application", "Layer 2: Network", "Layer 1: Perception", "Layer 0: Gateway"],
+    ans: 2,
+    exp: "Layer 1: Perception adalah lapisan persepsi yang bertugas mengumpulkan data fisik dari lingkungan menggunakan sensor-sensor."
+  },
+  {
+    q: "Protokol komunikasi apa yang digunakan pada Layer 2 (Network) dalam arsitektur IoT untuk pengiriman data ringan antar perangkat?",
+    opts: ["HTTP dan FTP", "WiFi, MQTT, dan HTTP", "Bluetooth dan ZigBee", "TCP/IP dan UDP"],
+    ans: 1,
+    exp: "Layer 2 Network menggunakan WiFi sebagai media fisik, serta protokol MQTT dan HTTP sebagai jalur komunikasi pengiriman data."
+  },
+  {
+    q: "Manakah pernyataan yang paling tepat menggambarkan paradigma IoT?",
+    opts: ["IoT hanya tentang menghubungkan smartphone ke internet", "IoT adalah paradigma sensing, communication, processing, dan actuation", "IoT hanya mencakup perangkat cloud tanpa sensor fisik", "IoT adalah sistem penyimpanan data terpusat"],
+    ans: 1,
+    exp: "IoT adalah paradigma yang mencakup pengumpulan data (sensing), pengiriman (communication), pemrosesan (processing), dan pengambilan keputusan (actuation)."
+  },
+  {
+    q: "Dalam proyek Smart Home Monitoring, komponen apa yang digunakan sebagai Processing unit?",
+    opts: ["DHT11", "ThingSpeak", "ESP32", "Smartphone"],
+    ans: 2,
+    exp: "Dalam blueprint Smart Home Monitoring: Sensor (DHT11) → Processing (ESP32) → Cloud (ThingSpeak) → Actuation (Smartphone)."
+  },
+  {
+    q: "Pada proyek Smart Agriculture, aktuator apa yang digunakan untuk merespons data sensor kelembaban tanah?",
+    opts: ["Smartphone", "ESP8266", "Relay Pompa Air", "ThingSpeak"],
+    ans: 2,
+    exp: "Dalam Smart Agriculture: Sensor (Soil Moisture) → Processing (ESP8266) → Cloud (Otomatisasi Jarak Jauh) → Actuator (Relay Pompa Air)."
+  },
+  {
+    q: "Berapa clock speed dari mikrokontroler ESP32?",
+    opts: ["16 MHz", "80-160 MHz", "240 MHz", "500 MHz"],
+    ans: 2,
+    exp: "ESP32 memiliki clock speed 240 MHz dengan CPU dual-core 32-bit, menjadikannya yang paling cepat dibanding Arduino Uno (16 MHz) dan ESP8266 (80-160 MHz)."
+  },
+  {
+    q: "Mikrokontroler mana yang memiliki konektivitas WiFi DAN Bluetooth secara built-in?",
+    opts: ["Arduino Uno", "ESP8266", "ESP32", "Arduino Mega"],
+    ans: 2,
+    exp: "ESP32 memiliki WiFi dan Bluetooth built-in. ESP8266 hanya memiliki WiFi built-in, sedangkan Arduino Uno tidak memiliki konektivitas wireless built-in."
+  },
+  {
+    q: "Untuk proyek IoT sederhana dengan biaya rendah yang membutuhkan koneksi WiFi instan namun resource terbatas, mikrokontroler mana yang paling tepat?",
+    opts: ["Arduino Uno", "ESP8266", "ESP32", "Raspberry Pi"],
+    ans: 1,
+    exp: "ESP8266 adalah pilihan tepat untuk IoT sederhana dan biaya rendah (low-cost deployment & thin client) dengan koneksi WiFi instan namun resource terbatas."
+  },
+  {
+    q: "Kelemahan utama platform Tinkercad untuk simulasi IoT adalah…",
+    opts: ["Tidak mendukung Arduino Uno", "Tidak ada simulasi WiFi, MQTT, atau HTTP; ESP8266/ESP32 tidak tersedia", "Terlalu mahal untuk digunakan", "Tidak bisa membuat rangkaian elektronik"],
+    ans: 1,
+    exp: "Keterbatasan Tinkercad untuk IoT: tidak ada simulasi WiFi, MQTT, atau HTTP, dan ESP8266/ESP32 tidak tersedia. Tinkercad hanya mendukung Arduino Uno secara native."
+  },
+  {
+    q: "Platform simulasi mana yang mendukung simulasi jaringan IoT termasuk WiFi stack simulatif, request HTTP, dan broker MQTT publik?",
+    opts: ["Tinkercad", "Fritzing", "Wokwi", "Arduino IDE"],
+    ans: 2,
+    exp: "Wokwi mendukung simulasi jaringan IoT lanjutan termasuk WiFi stack simulatif, request HTTP, dan broker MQTT publik, serta mendukung ESP8266 dan ESP32 secara native."
+  },
+  {
+    q: "Apa fungsi dari fungsi `void setup()` dalam pemrograman Arduino?",
+    opts: ["Program utama yang dijalankan berulang-ulang tanpa batas", "Pengenalan/deklarasi komponen, dijalankan hanya satu kali saat Arduino menyala", "Fungsi untuk mengirim data ke cloud", "Fungsi untuk membaca sensor secara terus-menerus"],
+    ans: 1,
+    exp: "void setup() berfungsi untuk pengenalan/deklarasi komponen dan dijalankan hanya SATU KALI saat Arduino pertama kali menyala. Contoh penggunaannya adalah menentukan pin sebagai Output atau Input."
+  },
+  {
+    q: "Perintah Arduino manakah yang digunakan untuk menghentikan aliran listrik (mematikan) pada Pin 12?",
+    opts: ["pinMode(12, INPUT);", "digitalWrite(12, HIGH);", "digitalWrite(12, LOW);", "analogRead(12);"],
+    ans: 2,
+    exp: "digitalWrite(12, LOW) digunakan untuk menghentikan aliran listrik (mematikan) pada Pin 12. Sebaliknya, digitalWrite(12, HIGH) untuk menyalakannya."
+  },
+  {
+    q: "Berapa milidetik yang direpresentasikan oleh perintah `delay(1000)`?",
+    opts: ["100 ms (0.1 detik)", "500 ms (0.5 detik)", "1000 ms (1 detik)", "10000 ms (10 detik)"],
+    ans: 2,
+    exp: "delay(1000) berarti jeda eksekusi program selama 1000 milidetik yang sama dengan 1 detik."
+  },
+  {
+    q: "Dalam rangkaian LED tunggal, mengapa resistor 330 Ohm WAJIB dipasang?",
+    opts: ["Untuk meningkatkan kecerahan LED", "Untuk memperkecil arus listrik agar LED tidak kelebihan daya dan terbakar", "Untuk mengubah warna LED", "Untuk mempercepat kedipan LED"],
+    ans: 1,
+    exp: "Resistor 330 Ohm wajib dipasang sebagai penahan arus untuk memperkecil arus listrik agar LED tidak kelebihan daya dan terbakar."
+  },
+  {
+    q: "Kaki mana dari LED yang terhubung ke pin digital Arduino (sumber arus)?",
+    opts: ["Katoda (kaki pendek/lurus)", "Anoda (kaki panjang/bengkok)", "Kedua kaki bisa terhubung ke digital pin", "Tidak ada yang terhubung langsung ke pin digital"],
+    ans: 1,
+    exp: "Anoda (+) adalah kaki positif LED (biasanya kaki lebih panjang/bengkok) yang menerima arus dari pin digital Arduino."
+  },
+  {
+    q: "Dalam konvensi warna kabel jumper, kabel hitam selalu digunakan untuk…",
+    opts: ["Jalur sinyal data", "Jalur positif/daya (+)", "Jalur negatif (Ground/GND)", "Jalur clock"],
+    ans: 2,
+    exp: "Konvensi warna kabel: Hitam = selalu untuk Ground (-/GND), Merah = untuk Positif/Daya (+), Hijau/Biru = bebas untuk sinyal data."
+  },
+  {
+    q: "Pada checklist troubleshooting Tinkercad, apa penyebab error paling umum dalam kode Arduino?",
+    opts: ["Penggunaan library yang salah", "Titik koma (;) yang hilang di akhir baris perintah", "Perangkat keras yang tidak terhubung", "Versi Arduino IDE yang lama"],
+    ans: 1,
+    exp: "Titik koma (;) yang hilang adalah penyebab error paling umum. Setiap baris perintah WAJIB diakhiri dengan titik koma."
+  },
+  {
+    q: "RGB LED memiliki berapa pin dan apa fungsinya?",
+    opts: ["2 pin: positif dan negatif", "3 pin: merah, hijau, biru", "4 pin: Red, Cathode (Ground), Green, Blue", "5 pin: R, G, B, Power, Ground"],
+    ans: 2,
+    exp: "RGB LED memiliki 4 pin: Pin 1 (Red/Merah), Pin 2 (Cathode/Ground), Pin 3 (Green/Hijau), Pin 4 (Blue/Biru)."
+  },
+  {
+    q: "Kombinasi RGB apa yang menghasilkan warna KUNING pada LED RGB?",
+    opts: ["Red=HIGH, Green=LOW, Blue=LOW", "Red=LOW, Green=HIGH, Blue=LOW", "Red=HIGH, Green=HIGH, Blue=LOW", "Red=HIGH, Green=LOW, Blue=HIGH"],
+    ans: 2,
+    exp: "Warna Kuning dihasilkan dari pencampuran merah dan hijau: State Red=HIGH, State Green=HIGH, State Blue=LOW → Output: Kuning (Mix)."
+  },
+  {
+    q: "Dalam kode Arduino untuk RGB LED pada Proyek 2, perintah `#define red 9` digunakan sebelum void setup() untuk…",
+    opts: ["Mendefinisikan warna merah secara fisik", "Mendeklarasikan variabel global agar tidak perlu mengingat nomor pin", "Mengaktifkan pin 9 sebagai output", "Membuat alias untuk fungsi digitalWrite"],
+    ans: 1,
+    exp: "#define red 9 adalah deklarasi global yang digunakan agar kita tidak perlu mengingat nomor pin. Dengan ini, kita bisa menulis 'red' alih-alih angka 9 di seluruh kode."
+  },
+  {
+    q: "Apa fungsi Pin Analog pada Arduino Uno?",
+    opts: ["Mengirim sinyal digital HIGH atau LOW saja", "Membaca rentang nilai secara bertahap (misalnya 0 hingga 1023)", "Menyediakan tegangan 5V", "Menghubungkan ke WiFi"],
+    ans: 1,
+    exp: "Pin Analog berfungsi seperti speedometer: membaca rentang nilai secara bertahap dari 0 hingga 1023, berbeda dengan pin digital yang hanya membaca HIGH atau LOW."
+  },
+  {
+    q: "Dalam strategi simulasi Tinkercad untuk konsep IoT, apa yang diumpamakan sebagai 'Cloud Server'?",
+    opts: ["ThingSpeak", "Serial Monitor", "Blynk", "WiFi Router"],
+    ans: 1,
+    exp: "Strategi simulasi untuk mengakali keterbatasan Tinkercad: Serial Monitor berfungsi sebagai Cloud Server, dan waktu delay() berfungsi sebagai interval pengiriman data IoT."
+  },
+  {
+    q: "Bagaimana cara mengakses Tinkercad Circuits untuk membuat proyek baru?",
+    opts: ["Buka wokwi.com → New Project", "Buka tinkercad.com → Login → Menu Circuits → Create New Circuit", "Download aplikasi Tinkercad → Install → New File", "Buka arduino.cc → Simulator → New Circuit"],
+    ans: 1,
+    exp: "Langkah: Buka tinkercad.com → Daftar/Login → Di menu kiri pilih Circuits → Klik Create New Circuit → Ubah nama project."
+  },
+  {
+    q: "Keunggulan utama menggunakan simulasi (Tinkercad/Wokwi) dibanding merangkai hardware fisik langsung adalah…",
+    opts: ["Hasil simulasi selalu 100% akurat dengan hardware nyata", "Tidak perlu komponen fisik dan bebas risiko korsleting", "Simulasi lebih cepat dari hardware asli", "Bisa menyimpan kode secara otomatis ke cloud"],
+    ans: 1,
+    exp: "Keunggulan simulasi: tidak perlu komponen fisik dan bebas risiko korsleting! Ini memungkinkan eksperimen aman sebelum membangun hardware nyata."
+  },
+  {
+    q: "Dalam arsitektur IoT, ESP8266 berperan sebagai 'Thin Client' yang artinya…",
+    opts: ["ESP8266 menyimpan semua data secara lokal", "Tugas utamanya ringan: baca data analog, lalu kirimkan ke server pusat", "ESP8266 memproses semua logika bisnis secara mandiri", "ESP8266 tidak memerlukan koneksi internet"],
+    ans: 1,
+    exp: "ESP8266 sebagai Thin Client: tugas utamanya ringan yaitu membaca data analog (analogRead) kemudian melemparkan/mengirimkan ke server pusat via HTTP GET."
+  },
+  {
+    q: "Apa perbedaan utama antara ESP8266 (Mode Client) dan ESP32 (Mode Server) dalam arsitektur IoT?",
+    opts: ["ESP8266 lebih mahal dari ESP32", "ESP8266 Push data ke platform luar; ESP32 menjadi web server sendiri dan menunggu Pull dari browser", "ESP32 tidak bisa terhubung ke WiFi", "Keduanya memiliki fungsi yang sama persis"],
+    ans: 1,
+    exp: "ESP8266 (Client): membaca lingkungan → Push data ke platform luar. ESP32 (Server): membaca lingkungan → menghasilkan halaman web → menunggu browser Pull data (Edge Computing)."
+  },
+  {
+    q: "Dalam tahap implementasi IoT yang lengkap, urutan yang benar adalah…",
+    opts: ["Coding → Hardware → Software → Cloud → Visualisasi → Perancangan", "Perancangan Sistem → Perancangan Hardware → Setup Software → Coding → Integrasi Cloud → Visualisasi", "Cloud → Visualisasi → Coding → Hardware → Sensor → Setup", "Setup Software → Coding → Hardware → Cloud → Perancangan → Visualisasi"],
+    ans: 1,
+    exp: "6 tahap Mesin Implementasi IoT: (1) Perancangan Sistem → (2) Perancangan Hardware → (3) Setup Software → (4) Coding → (5) Integrasi Cloud → (6) Visualisasi."
+  },
+  {
+    q: "Untuk aplikasi Smart City yang membutuhkan pengambilan keputusan real-time tanpa latensi internet, mikrokontroler mana yang paling tepat?",
+    opts: ["Arduino Uno", "ESP8266", "ESP32", "Raspberry Pi Zero"],
+    ans: 2,
+    exp: "ESP32 direkomendasikan untuk skala menengah, real-time & Edge AI termasuk Smart City & Edge Node Gateway karena performa tinggi dan kemampuan multi-tasking."
+  },
+  {
+    q: "Dalam pemrograman Arduino, perintah `pinMode(13, OUTPUT)` berfungsi untuk…",
+    opts: ["Membaca nilai dari Pin 13", "Memberitahu Arduino bahwa Pin 13 bertugas mengirim sinyal listrik ke luar (Output)", "Menyalakan LED pada Pin 13 langsung", "Mengatur kecepatan Pin 13"],
+    ans: 1,
+    exp: "pinMode(13, OUTPUT) memberitahu Arduino bahwa Pin 13 bertugas mengirim sinyal listrik ke luar (Output), sehingga pin tersebut dapat digunakan untuk mengendalikan LED atau komponen lain."
+  },
+  {
+    q: "Wokwi disebut mampu 'meninggalkan batas fisik' karena…",
+    opts: ["Wokwi hanya mensimulasikan tampilan visual tanpa logika", "Wokwi mensimulasikan Stack WiFi secara virtual, mendukung arsitektur HTTP/MQTT menggunakan lini ESP", "Wokwi dapat mencetak komponen elektronik secara 3D", "Wokwi otomatis mengupload kode ke hardware fisik"],
+    ans: 1,
+    exp: "Wokwi tidak sekadar mensimulasikan listrik, tetapi juga mensimulasikan Stack WiFi secara virtual. Modul berpindah dari kontrol lokal (Arduino) menuju arsitektur jaringan berbasis HTTP dan MQTT menggunakan lini ESP."
+  }
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let currentQuestion = 0;
+let answers = new Array(30).fill(-1);
+let startTime = null;
+let timerInterval = null;
+let userData = {};
+let quizSubmitted = false;
+
+// ============================================================
+// STORAGE KEY
+// ============================================================
+const STORAGE_KEY = 'iot_quiz_bsi_p4_done';
+
+// ============================================================
+// CHECK IF ALREADY DONE
+// ============================================================
+function checkAlreadyDone() {
+  const done = localStorage.getItem(STORAGE_KEY);
+  if (done) {
+    const info = JSON.parse(done);
+    document.getElementById('blocked-screen').classList.remove('hidden');
+    document.getElementById('identity-section').classList.add('hidden');
+    document.getElementById('blocked-info').textContent = 
+      `Dikerjakan oleh: ${info.nama} (${info.nim}) | Kelas: ${info.kelas} | Nilai: ${info.nilai} | Tanggal: ${info.tanggal}`;
+    return true;
+  }
+  return false;
+}
+
+// ============================================================
+// START QUIZ
+// ============================================================
+function startQuiz() {
+  const nama = document.getElementById('nama').value.trim();
+  const nim = document.getElementById('nim').value.trim();
+  const kelas = document.getElementById('kelas').value.trim();
+  const tanggal = document.getElementById('tanggal').value;
+
+  if (!nama || !nim || !kelas || !tanggal) {
+    alert('⚠️ Harap isi semua data identitas sebelum memulai kuis!');
+    return;
+  }
+
+  userData = { nama, nim, kelas, tanggal };
+
+  document.getElementById('identity-section').classList.add('hidden');
+  document.getElementById('quiz-section').classList.remove('hidden');
+
+  startTime = Date.now();
+  timerInterval = setInterval(updateTimer, 1000);
+
+  renderQuestion();
+}
+
+// ============================================================
+// TIMER
+// ============================================================
+function updateTimer() {
+  const elapsed = Math.floor((Date.now() - startTime) / 1000);
+  const m = Math.floor(elapsed / 60).toString().padStart(2, '0');
+  const s = (elapsed % 60).toString().padStart(2, '0');
+  const el = document.getElementById('timer');
+  el.textContent = `⏱ ${m}:${s}`;
+}
+
+function getElapsedTime() {
+  const elapsed = Math.floor((Date.now() - startTime) / 1000);
+  const m = Math.floor(elapsed / 60).toString().padStart(2, '0');
+  const s = (elapsed % 60).toString().padStart(2, '0');
+  return `${m}:${s}`;
+}
+
+// ============================================================
+// RENDER QUESTION
+// ============================================================
+function renderQuestion() {
+  const q = questions[currentQuestion];
+  const pct = ((currentQuestion) / questions.length) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = `Soal ${currentQuestion + 1} dari ${questions.length}`;
+
+  const labels = ['A', 'B', 'C', 'D'];
+  const optionsHtml = q.opts.map((opt, i) => `
+    <button class="option-btn" id="opt-${i}" onclick="selectAnswer(${i})">
+      <span class="opt-label">${labels[i]}</span>
+      <span>${opt}</span>
+    </button>
+  `).join('');
+
+  document.getElementById('question-container').innerHTML = `
+    <div class="q-number">// SOAL ${String(currentQuestion + 1).padStart(2, '0')} / ${questions.length}</div>
+    <div class="q-text">${q.q}</div>
+    <div class="options-list">${optionsHtml}</div>
+    <div class="feedback" id="feedback"></div>
+  `;
+
+  document.getElementById('btn-next').classList.remove('show');
+  const label = currentQuestion === questions.length - 1 ? 'Lihat Hasil' : 'Soal Berikutnya';
+  document.getElementById('btn-next-label').textContent = label;
+}
+
+// ============================================================
+// SELECT ANSWER
+// ============================================================
+function selectAnswer(idx) {
+  if (answers[currentQuestion] !== -1) return; // already answered
+
+  answers[currentQuestion] = idx;
+  const q = questions[currentQuestion];
+  const labels = ['A', 'B', 'C', 'D'];
+  const isCorrect = idx === q.ans;
+
+  // Mark all options
+  q.opts.forEach((_, i) => {
+    const btn = document.getElementById(`opt-${i}`);
+    btn.classList.add('disabled');
+    if (i === q.ans) btn.classList.add('correct');
+    else if (i === idx && !isCorrect) btn.classList.add('wrong');
+  });
+
+  // Show feedback
+  const fb = document.getElementById('feedback');
+  fb.classList.add('show');
+  if (isCorrect) {
+    fb.classList.add('correct');
+    fb.innerHTML = `✅ <strong>Benar!</strong> ${q.exp}`;
+  } else {
+    fb.classList.add('wrong');
+    fb.innerHTML = `❌ <strong>Salah.</strong> Jawaban yang benar adalah <strong>${labels[q.ans]}</strong>. ${q.exp}`;
+  }
+
+  document.getElementById('btn-next').classList.add('show');
+}
+
+// ============================================================
+// NEXT QUESTION
+// ============================================================
+function nextQuestion() {
+  if (answers[currentQuestion] === -1) {
+    alert('Silakan pilih jawaban terlebih dahulu!');
+    return;
+  }
+
+  currentQuestion++;
+
+  if (currentQuestion >= questions.length) {
+    showResult();
+  } else {
+    renderQuestion();
+  }
+}
+
+// ============================================================
+// SHOW RESULT
+// ============================================================
+function showResult() {
+  clearInterval(timerInterval);
+  quizSubmitted = true;
+
+  const elapsed = getElapsedTime();
+
+  document.getElementById('quiz-section').classList.add('hidden');
+  document.getElementById('result-section').classList.remove('hidden');
+
+  const correct = answers.filter((a, i) => a === questions[i].ans).length;
+  const wrong = questions.length - correct;
+  const score = Math.round((correct / questions.length) * 100);
+
+  let grade, gradeClass, gradeDesc;
+  if (score >= 90) { grade = 'A'; gradeClass = 'A'; gradeDesc = 'Sangat Memuaskan – Mahasiswa menguasai materi IoT dengan sangat baik.'; }
+  else if (score >= 80) { grade = 'B+'; gradeClass = 'B'; gradeDesc = 'Memuaskan – Mahasiswa menguasai sebagian besar materi IoT.'; }
+  else if (score >= 70) { grade = 'B'; gradeClass = 'B'; gradeDesc = 'Baik – Pemahaman materi IoT cukup solid.'; }
+  else if (score >= 60) { grade = 'C+'; gradeClass = 'C'; gradeDesc = 'Cukup – Masih ada beberapa konsep yang perlu diperdalam.'; }
+  else if (score >= 50) { grade = 'C'; gradeClass = 'C'; gradeDesc = 'Cukup – Perlu lebih banyak belajar materi IoT.'; }
+  else if (score >= 40) { grade = 'D'; gradeClass = 'D'; gradeDesc = 'Kurang – Disarankan untuk mengulang materi pertemuan ini.'; }
+  else { grade = 'E'; gradeClass = 'E'; gradeDesc = 'Tidak Lulus – Harap pelajari ulang seluruh materi Pertemuan ke-4.'; }
+
+  // Animate score circle
+  setTimeout(() => {
+    const circle = document.getElementById('score-circle');
+    const circumference = 376.99;
+    const offset = circumference - (score / 100) * circumference;
+    circle.style.strokeDashoffset = offset;
+    document.getElementById('score-display').textContent = score;
+  }, 100);
+
+  document.getElementById('grade-display').textContent = grade;
+  document.getElementById('grade-display').className = `grade ${gradeClass}`;
+  document.getElementById('grade-desc').textContent = gradeDesc;
+
+  document.getElementById('stat-correct').textContent = correct;
+  document.getElementById('stat-wrong').textContent = wrong;
+  document.getElementById('stat-time').textContent = elapsed;
+
+  // Format tanggal
+  const tgl = new Date(userData.tanggal + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  document.getElementById('identity-summary').innerHTML = `
+    <div class="id-item"><div class="key">Nama Lengkap</div><div class="val">${userData.nama}</div></div>
+    <div class="id-item"><div class="key">NIM</div><div class="val">${userData.nim}</div></div>
+    <div class="id-item"><div class="key">Kelas</div><div class="val">${userData.kelas}</div></div>
+    <div class="id-item"><div class="key">Tanggal</div><div class="val">${tgl}</div></div>
+    <div class="id-item"><div class="key">Mata Kuliah</div><div class="val">Internet of Things</div></div>
+    <div class="id-item"><div class="key">Pertemuan</div><div class="val">ke-4 (Ekosistem IoT)</div></div>
+  `;
+
+  // Build review
+  const reviewHtml = questions.map((q, i) => {
+    const isCorrect = answers[i] === q.ans;
+    const labels = ['A', 'B', 'C', 'D'];
+    return `
+      <div class="review-item ${isCorrect ? 'r-correct' : 'r-wrong'}">
+        <div class="q"><strong>Soal ${i + 1}:</strong> ${q.q}</div>
+        <div class="ans">
+          <div class="my-ans">${isCorrect ? '✅' : '❌'} Jawaban Anda: <strong>${labels[answers[i]]}) ${q.opts[answers[i]]}</strong></div>
+          ${!isCorrect ? `<div class="ok-ans">✅ Jawaban Benar: <strong>${labels[q.ans]}) ${q.opts[q.ans]}</strong></div>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('review-container').innerHTML = reviewHtml;
+
+  // SAVE TO LOCALSTORAGE — block further attempts
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    nama: userData.nama,
+    nim: userData.nim,
+    kelas: userData.kelas,
+    tanggal: userData.tanggal,
+    nilai: score,
+    grade: grade
+  }));
+}
+
+// ============================================================
+// SAVE PDF
+// ============================================================
+function savePDF() {
+  window.print();
+}
+
+// ============================================================
+// INIT
+// ============================================================
+window.onload = function() {
+  // Set today's date
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('tanggal').value = today;
+
+  // Check if already done
+  checkAlreadyDone();
+};
+</script>
+</body>
+</html>
